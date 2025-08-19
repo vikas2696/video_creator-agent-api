@@ -2,6 +2,7 @@ package tools
 
 import (
 	"fmt"
+	"video-creator-agent-api/utils"
 
 	"github.com/fogleman/gg"
 )
@@ -28,7 +29,13 @@ func DrawSlides(bgImage string, font string, fontSize int, slideText string) err
 
 	textWidth := float64(bgWidth) * 0.8
 
-	canvas.SetRGB(1, 1, 1)
+	avgBrightness := utils.CalculateBrightness(img)
+	if avgBrightness > 128 {
+		canvas.SetRGB(0, 0, 0) // black for light bg
+	} else {
+		canvas.SetRGB(1, 1, 1) // white for dark bg
+	}
+
 	canvas.DrawStringWrapped(
 		slideText,
 		float64(bgWidth)/2,  // X = center
