@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strconv"
 	"video-creator-agent-api/models"
 
 	"github.com/joho/godotenv"
@@ -47,10 +48,30 @@ func AgentHandler(client_request models.ClientRequest) string {
 	var pixabay_response models.PixabayResponse
 	err = json.Unmarshal(body_bytes, &pixabay_response)
 	if err != nil {
-		return "image save error: " + err.Error()
+		return "response unmarshalling error: " + err.Error()
 	}
 
 	fmt.Println(pixabay_response)
+
+	for index, image := range pixabay_response.Hits {
+
+		pic_resp, err := http.Get(image.LargeImageURL)
+		if err != nil {
+			return "image save error: " + err.Error()
+		}
+		defer pic_resp.Body.Close()
+
+		file, err := os.Create("images/image" + strconv.Itoa(index) + ".jpg")
+		if err != nil {
+			return "jpg creation error: " + err.Error()
+		}
+		defer file.Close()
+
+		_, err = io.Copy(file, pic_resp.Body)
+		if err != nil {
+			return "jpg copying error: " + err.Error()
+		}
+	}
 
 	return ""
 }
