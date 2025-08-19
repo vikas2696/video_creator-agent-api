@@ -30,5 +30,10 @@ func AgentHandler(client_request models.ClientRequest) string {
 		return err.Error()
 	}
 
+	err = tools.CreateVideo()
+	if err != nil {
+		return err.Error()
+	}
+
 	return ""
 }

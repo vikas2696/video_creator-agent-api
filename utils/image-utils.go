@@ -3,10 +3,11 @@ package utils
 import (
 	"image"
 	"image/jpeg"
+	"image/png"
 	"os"
 )
 
-func LoadImage(filename string) (image.Image, error) {
+func LoadJpegImage(filename string) (image.Image, error) {
 	var img image.Image
 	file, err := os.Open(filename)
 	if err != nil {
@@ -15,6 +16,22 @@ func LoadImage(filename string) (image.Image, error) {
 	defer file.Close()
 
 	img, err = jpeg.Decode(file)
+	if err != nil {
+		return img, err
+	}
+
+	return img, nil
+}
+
+func LoadPNGImage(filename string) (image.Image, error) {
+	var img image.Image
+	file, err := os.Open(filename)
+	if err != nil {
+		return img, err
+	}
+	defer file.Close()
+
+	img, err = png.Decode(file)
 	if err != nil {
 		return img, err
 	}
