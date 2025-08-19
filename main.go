@@ -32,11 +32,11 @@ func handleAgentQuery(context *gin.Context) {
 	var client_request models.ClientRequest
 	context.ShouldBindJSON(&client_request)
 	err := agent.AgentHandler(client_request)
-	if err != nil {
-		fmt.Println(err.Error())
-		context.JSON(http.StatusInternalServerError, gin.H{"error": "Something went wrong with the video creation, try again!"})
+	if err != "" {
+		fmt.Println(err)
+		context.JSON(http.StatusInternalServerError, gin.H{"error": err})
 		return
 	}
-	context.JSON(http.StatusOK, gin.H{"message": "video generated successfully!"})
+	context.JSON(http.StatusOK, gin.H{"message": "image download successfully!"})
 
 }

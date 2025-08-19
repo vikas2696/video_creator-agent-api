@@ -1,66 +1,56 @@
 package agent
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"video-creator-agent-api/models"
 
 	"github.com/joho/godotenv"
 )
 
-func AgentHandler(client_request models.ClientRequest) error {
+func AgentHandler(client_request models.ClientRequest) string {
 
 	err := godotenv.Load()
 	if err != nil {
-		return err
+		return "env error: " + err.Error()
 	}
 
-	hf_url := "https://api-inference.huggingface.co/models/CompVis/stable-diffusion-v1-4"
-	hf_token := os.Getenv("IMAGE_GENERATOR_TOKEN")
+	apiKey := os.Getenv("PIXABAY_KEY")
 
-	bodyData := struct {
-		Inputs string `json:"inputs"`
-	}{
-		Inputs: "a flat animation image of Krishna showing his ultimate form to arjuna to motivate him in the mahabharata war.",
-	}
+	baseURL := "https://pixabay.com/api/"
+	params := url.Values{}
+	params.Add("key", apiKey)
+	params.Add("q", "Krishna")
+	params.Add("image_type", "photo")
+	params.Add("orientation", "vertical")
 
-	jsonBody, err := json.Marshal(bodyData)
+	api_response, err := http.Get(baseURL + "?" + params.Encode())
 	if err != nil {
-		return err
-	}
-
-	req, err := http.NewRequest("POST", hf_url, bytes.NewBuffer(jsonBody))
-	if err != nil {
-		return err
-	}
-
-	req.Header.Set("Authorization", hf_token)
-	req.Header.Set("Content-Type", "application/json")
-
-	client := &http.Client{}
-	api_response, err := client.Do(req)
-	if err != nil {
-		return err
+		return "get request calling error: " + err.Error()
 	}
 
 	defer api_response.Body.Close()
 
 	body_bytes, err := io.ReadAll(api_response.Body)
 	if err != nil {
-		return err
+		return "body_bytes reading error: " + err.Error()
 	}
 
-	var result map[string]any
-	err = json.Unmarshal(body_bytes, &result)
+	if api_response.StatusCode != 200 {
+		return fmt.Sprintf("API Error %d: %s", api_response.StatusCode, string(body_bytes))
+	}
+
+	var pixabay_response models.PixabayResponse
+	err = json.Unmarshal(body_bytes, &pixabay_response)
 	if err != nil {
-		return err
+		return "image save error: " + err.Error()
 	}
 
-	fmt.Println(result)
+	fmt.Println(pixabay_response)
 
-	return nil
+	return ""
 }

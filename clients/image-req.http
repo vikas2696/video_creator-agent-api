@@ -1,0 +1,4 @@
+POST http://localhost:8080/create-video
+Content-Type: "application/json"
+
+{}
