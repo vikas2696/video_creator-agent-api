@@ -34,9 +34,9 @@ func handleAgentQuery(context *gin.Context) {
 	err := agent.AgentHandler(client_request)
 	if err != "" {
 		fmt.Println(err)
-		context.JSON(http.StatusInternalServerError, gin.H{"error": err})
+		context.JSON(http.StatusInternalServerError, gin.H{"error": "Video generation failed!"})
 		return
 	}
-	context.JSON(http.StatusOK, gin.H{"message": "image download successfully!"})
+	context.JSON(http.StatusOK, gin.H{"message": "success"})
 
 }
