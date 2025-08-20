@@ -43,6 +43,10 @@ func DownloadBGimages(searchTerm string) string {
 		return "response unmarshalling error: " + err.Error()
 	}
 
+	if len(pixabay_response.Hits) == 0 {
+		return "image not found"
+	}
+
 	//for index, image := range pixabay_response.Hits {
 
 	// 	pic_resp, err := http.Get(image.LargeImageURL)
