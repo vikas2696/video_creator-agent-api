@@ -39,13 +39,13 @@ func CreateVideo() error {
 	totalFrames := fps * durationSeconds // 150 frames for 5 seconds
 
 	// Add the same frame multiple times to create duration
-	for i := 0; i < totalFrames; i++ {
+	for i := range totalFrames {
 		err = video.AddFrame(frameBytes)
 		if err != nil {
 			return fmt.Errorf("failed to add frame %d: %v", i, err)
 		}
 
-		// Optional: Print progress every 30 frames (1 second)
+		//progress
 		if (i+1)%30 == 0 {
 			fmt.Printf("Added %d/%d frames (%.1f seconds)\n", i+1, totalFrames, float64(i+1)/float64(fps))
 		}

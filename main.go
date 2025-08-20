@@ -10,10 +10,19 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+func getBaseURL(c *gin.Context) string {
+	scheme := "http"
+	if c.Request.TLS != nil {
+		scheme = "https"
+	}
+	return fmt.Sprintf("%s://%s", scheme, c.Request.Host)
+}
+
 func main() {
 	server := gin.Default()
 
 	server.POST("/create-video", handleAgentQuery)
+	server.Static("/videos", "./videos")
 
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -37,6 +46,13 @@ func handleAgentQuery(context *gin.Context) {
 		context.JSON(http.StatusInternalServerError, gin.H{"error": "Video generation failed!"})
 		return
 	}
-	context.JSON(http.StatusOK, gin.H{"message": "success"})
+
+	baseURL := getBaseURL(context)
+	videoURL := fmt.Sprintf("%s/videos/video1.avi", baseURL)
+
+	context.JSON(http.StatusCreated, gin.H{
+		"message": "Video created successfully",
+		"url":     videoURL,
+	})
 
 }
