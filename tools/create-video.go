@@ -55,7 +55,6 @@ func CreateVideo() error {
 	return nil
 }
 
-// Alternative version for multiple slides
 func CreateVideoWithMultipleSlides(slidePaths []string, durationPerSlide int) error {
 	fmt.Println("*****STARTING VIDEO CREATION WITH MULTIPLE SLIDES*****")
 

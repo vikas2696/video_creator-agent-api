@@ -15,36 +15,45 @@ func DrawSlides(bgImage string, font string, fontSize int, slideText string) err
 		return err
 	}
 
-	// Create canvas with same size as background
-	bgWidth := img.Bounds().Dx()
-	bgHeight := img.Bounds().Dy()
-	canvas := gg.NewContext(bgWidth, bgHeight)
+	// Desired video dimensions
+	videoWidth := 1080
+	videoHeight := 1920
 
-	canvas.DrawImage(img, 0, 0)
+	// Create canvas with target video size
+	canvas := gg.NewContext(videoWidth, videoHeight)
 
+	// Draw background scaled to fit canvas
+	canvas.DrawImageAnchored(img, videoWidth/2, videoHeight/2, 0.5, 0.5)
+
+	// Load font
 	err = canvas.LoadFontFace(font, float64(fontSize))
 	if err != nil {
 		return err
 	}
 
-	textWidth := float64(bgWidth) * 0.8
+	// Calculate text width
+	textWidth := float64(videoWidth) * 0.8
 
+	// Auto text color based on background brightness
 	avgBrightness := utils.CalculateBrightness(img)
 	if avgBrightness > 128 {
-		canvas.SetRGB(0, 0, 0) // black for light bg
+		canvas.SetRGB(0, 0, 0)
 	} else {
-		canvas.SetRGB(1, 1, 1) // white for dark bg
+		canvas.SetRGB(1, 1, 1)
 	}
 
+	// Draw text
 	canvas.DrawStringWrapped(
 		slideText,
-		float64(bgWidth)/2,  // X = center
-		float64(bgHeight)/4, // Y = quarter down
-		0.5, 0,              // Align center horizontally, top vertically
-		textWidth,      // Max width of text
-		1.5,            // Line spacing
-		gg.AlignCenter, // Center alignment
+		float64(videoWidth)/2,
+		float64(videoHeight)/4,
+		0.5, 0,
+		textWidth,
+		1.5,
+		gg.AlignCenter,
 	)
+
+	// Save slide
 	err = canvas.SavePNG("slides/slide1.png")
 	if err != nil {
 		return err
