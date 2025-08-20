@@ -7,25 +7,23 @@ import (
 	"github.com/joho/godotenv"
 )
 
-func AgentHandler(client_request models.ClientRequest) string {
+func AgentHandler(video_creds models.VideoRequest) string {
 
 	err := godotenv.Load()
 	if err != nil {
 		return "env error: " + err.Error()
 	}
 
-	searchTerm := "krishna"
-	bgImage := "assets/images/" + searchTerm + "1.jpg"
+	bgImage := "assets/images/" + video_creds.SearchTerm + "1.jpg"
 	font := "assets/fonts/RobotoRegular.ttf"
 	fontSize := 60
-	slideText := "Krishna was the nineth avatar of Vishnu"
 
-	image_response := tools.DownloadBGimages(searchTerm)
+	image_response := tools.DownloadBGimages(video_creds.SearchTerm)
 	if image_response != "" {
 		return "pixabay error"
 	}
 
-	err = tools.DrawSlides(bgImage, font, fontSize, slideText)
+	err = tools.DrawSlides(bgImage, font, fontSize, video_creds.SlideText)
 	if err != nil {
 		return err.Error()
 	}

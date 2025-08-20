@@ -1,7 +1,12 @@
 package models
 
 type ClientRequest struct {
-	Script string
+	Script string `json:"script"`
+}
+
+type VideoRequest struct {
+	SearchTerm string `json:"searchTerm"`
+	SlideText  string `json:"slideText"`
 }
 
 type LLMRequestBody struct {

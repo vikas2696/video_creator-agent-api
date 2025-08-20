@@ -40,7 +40,10 @@ func handleAgentQuery(context *gin.Context) {
 
 	var client_request models.ClientRequest
 	context.ShouldBindJSON(&client_request)
-	err := agent.AgentHandler(client_request)
+
+	video_request := agent.FilterScript(client_request)
+
+	err := agent.AgentHandler(video_request)
 	if err != "" {
 		fmt.Println(err)
 		context.JSON(http.StatusInternalServerError, gin.H{"error": "Video generation failed!"})
