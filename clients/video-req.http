@@ -2,5 +2,5 @@ POST http://localhost:8080/create-video
 Content-Type: "application/json"
 
 {
-    "script": "Do you know, Tiger is the National Animal of India."
+    "script": "Nothing can move faster than light."
 }

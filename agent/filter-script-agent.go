@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"errors"
 	"fmt"
 	"video-creator-agent-api/models"
 	"video-creator-agent-api/utils"
@@ -27,6 +28,16 @@ func FilterScript(clientRequest models.ClientRequest) (models.VideoRequest, erro
 	}
 	fmt.Println("..........FILTERED SCRIPT..........")
 	fmt.Println(filtered_response.Content)
+
+	searchTerm, slideText := utils.ParseResponse(filtered_response.Content)
+	fmt.Println("Image Search Term:", searchTerm)
+	fmt.Println("Slide Text:", slideText)
+	if searchTerm == "" || slideText == "" {
+		return video_creds, errors.New("parsing error")
+	} else {
+		video_creds.SearchTerm = searchTerm
+		video_creds.SlideText = slideText
+	}
 
 	return video_creds, err
 

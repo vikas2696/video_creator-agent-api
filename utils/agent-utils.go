@@ -8,6 +8,8 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"regexp"
+	"strings"
 	"video-creator-agent-api/models"
 
 	"github.com/joho/godotenv"
@@ -75,4 +77,28 @@ func ConvertLLMResult(result map[string]any) (models.Message, error) {
 		return received_message, errors.New(error["code"].(string))
 	}
 
+}
+
+func ParseResponse(response string) (string, string) {
+
+	// Normalize line endings
+	response = strings.ReplaceAll(response, "\r\n", "\n")
+
+	// Regex for Image Search Term
+	imageRegex := regexp.MustCompile(`(?i)Image Search Term:\s*(.*)`)
+	// Regex for Slide Text
+	slideRegex := regexp.MustCompile(`(?i)Slide Text:\s*(.*)`)
+
+	imageMatch := imageRegex.FindStringSubmatch(response)
+	slideMatch := slideRegex.FindStringSubmatch(response)
+
+	var imageTerm, slideText string
+	if len(imageMatch) > 1 {
+		imageTerm = strings.TrimSpace(imageMatch[1])
+	}
+	if len(slideMatch) > 1 {
+		slideText = strings.TrimSpace(slideMatch[1])
+	}
+
+	return imageTerm, slideText
 }

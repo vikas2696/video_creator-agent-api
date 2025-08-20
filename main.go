@@ -44,19 +44,19 @@ func handleAgentQuery(context *gin.Context) {
 		context.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 	}
 
-	_, err = agent.FilterScript(client_request)
+	video_creds, err := agent.FilterScript(client_request)
 	if err != nil {
 		fmt.Println(err)
 		context.JSON(http.StatusInternalServerError, gin.H{"error": "Script filtering failed!"})
 		return
 	}
 
-	// err_string := agent.AgentHandler(video_creds)
-	// if err_string != "" {
-	// 	fmt.Println(err_string)
-	// 	context.JSON(http.StatusInternalServerError, gin.H{"error": "Video generation failed!"})
-	// 	return
-	// }
+	err_string := agent.AgentHandler(video_creds)
+	if err_string != "" {
+		fmt.Println(err_string)
+		context.JSON(http.StatusInternalServerError, gin.H{"error": "Video generation failed!"})
+		return
+	}
 
 	baseURL := getBaseURL(context)
 	videoURL := fmt.Sprintf("%s/videos/video1.avi", baseURL)
